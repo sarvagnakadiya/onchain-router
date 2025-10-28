@@ -2,19 +2,13 @@
 pragma solidity ^0.7.6;
 pragma abicoder v2;
 
-import {IUniswapV3Factory} from "v3-core/contracts/interfaces/IUniswapV3Factory.sol";
 import {IUniswapV3Pool} from "v3-core/contracts/interfaces/IUniswapV3Pool.sol";
-import {SwapMath} from "v3-core/contracts/libraries/SwapMath.sol";
-import {FullMath} from "v3-core/contracts/libraries/FullMath.sol";
 import {TickMath} from "v3-core/contracts/libraries/TickMath.sol";
-import "v3-core/contracts/libraries/LowGasSafeMath.sol";
-import "v3-core/contracts/libraries/SafeCast.sol";
-import "v3-periphery/contracts/libraries/Path.sol";
-import {SqrtPriceMath} from "v3-core/contracts/libraries/SqrtPriceMath.sol";
-import {LiquidityMath} from "v3-core/contracts/libraries/LiquidityMath.sol";
+import {LowGasSafeMath} from "v3-core/contracts/libraries/LowGasSafeMath.sol";
+import {SafeCast} from "v3-core/contracts/libraries/SafeCast.sol";
+import {Path} from "v3-periphery/contracts/libraries/Path.sol";
 import {PoolAddress} from "v3-view/contracts/libraries/PoolAddress.sol";
 import {QuoterMath} from "v3-view/contracts/libraries/QuoterMath.sol";
-import {PoolTickBitmap} from "v3-view/contracts/libraries/PoolTickBitmap.sol";
 import {IV3Quoter} from "./interfaces/IV3Quoter.sol";
 import {OnchainRouterImmutables} from "./base/OnchainRouterImmutables.sol";
 import {SwapHop} from "./base/OnchainRouterStructs.sol";
@@ -28,7 +22,7 @@ abstract contract V3Quoter is OnchainRouterImmutables {
     using Path for bytes;
 
     function getPool(address tokenA, address tokenB, uint24 fee) private view returns (address pool) {
-        pool = PoolAddress.computeAddress(address(v3Factory), PoolAddress.getPoolKey(tokenA, tokenB, fee));
+        pool = PoolAddress.computeAddress(address(V3_FACTORY), PoolAddress.getPoolKey(tokenA, tokenB, fee));
     }
 
     function v3QuoteExactIn(SwapHop memory swap) internal view returns (uint256 amountOut) {
@@ -83,6 +77,8 @@ abstract contract V3Quoter is OnchainRouterImmutables {
         (amount0, amount1, sqrtPriceX96After, initializedTicksCrossed) =
             QuoterMath.quote(pool, params.amountIn.toInt256(), quoteParams);
 
+        // casting to 'uint256' is safe because the value is always positive after negation
+        // forge-lint: disable-next-line(unsafe-typecast)
         amountReceived = amount0 > 0 ? uint256(-amount1) : uint256(-amount0);
     }
 
@@ -170,7 +166,12 @@ abstract contract V3Quoter is OnchainRouterImmutables {
         (amount0, amount1, sqrtPriceX96After, initializedTicksCrossed) =
             QuoterMath.quote(pool, -(params.amount.toInt256()), quoteParams);
 
+        // casting to 'uint256' is safe because the value is always positive for input amounts
+        // forge-lint: disable-next-line(unsafe-typecast)
         amountIn = amount0 > 0 ? uint256(amount0) : uint256(amount1);
+        
+        // casting to 'uint256' is safe because the value is always positive for input amounts
+        // forge-lint: disable-next-line(unsafe-typecast)
         amountReceived = amount0 > 0 ? uint256(-amount1) : uint256(-amount0);
 
         // did we get the full amount?

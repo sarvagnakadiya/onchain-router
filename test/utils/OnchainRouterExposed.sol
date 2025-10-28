@@ -3,7 +3,7 @@ pragma solidity ^0.7.6;
 pragma abicoder v2;
 
 import {OnchainRouter} from "../../src/OnchainRouter.sol";
-import {SwapHop, SwapParams, Quote, Pool} from "../../src/base/OnchainRouterStructs.sol";
+import {SwapParams, Quote} from "../../src/base/OnchainRouterStructs.sol";
 
 contract OnchainRouterExposed is OnchainRouter {
     constructor(address _v2Factory, address _v3Factory, address _weth) OnchainRouter(_v2Factory, _v3Factory, _weth) {}

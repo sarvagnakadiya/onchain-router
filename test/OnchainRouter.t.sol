@@ -4,12 +4,8 @@ pragma abicoder v2;
 
 import {Test, console, console2} from "forge-std/Test.sol";
 import {IUniswapV3Factory} from "v3-core/contracts/interfaces/IUniswapV3Factory.sol";
-import {IUniswapV2Pair} from "v2-core/contracts/interfaces/IUniswapV2Pair.sol";
 import {IUniswapV2Factory} from "v2-core/contracts/interfaces/IUniswapV2Factory.sol";
-import {OnchainRouter} from "../src/OnchainRouter.sol";
 import {SwapParams, Quote} from "../src/base/OnchainRouterStructs.sol";
-import {IFeeOnTransferDetector} from "../src/interfaces/IFeeOnTransferDetector.sol";
-import {PathGenerator} from "../src/base/PathGenerator.sol";
 import {OnchainRouterExposed} from "./utils/OnchainRouterExposed.sol";
 
 contract RouterForkTest is Test {
@@ -56,7 +52,7 @@ contract RouterForkTest is Test {
         assertEq(single.path[0].pool, quote.path[0].pool);
     }
 
-    function test_routeUsdcWbtcExactInput() public {
+    function test_routeUsdcWbtcExactInput() public view {
         SwapParams memory request = SwapParams({amountSpecified: 1000 * 1e6, tokenIn: USDC, tokenOut: WBTC});
 
         Quote memory quote = onchainRouter.routeExactInput(request);
@@ -74,7 +70,7 @@ contract RouterForkTest is Test {
         // assertEq(single.path[0].pool, quote.path[0].pool);
     }
 
-    function test_routeHarryPotter() public {
+    function test_routeHarryPotter() public view {
         SwapParams memory request = SwapParams({
             amountSpecified: 1000 * 1e6,
             tokenIn: USDC,

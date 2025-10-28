@@ -3,7 +3,6 @@ pragma solidity ^0.7.6;
 pragma abicoder v2;
 
 import {IUniswapV3Factory} from "v3-core/contracts/interfaces/IUniswapV3Factory.sol";
-import {IUniswapV2Factory} from "v2-core/contracts/interfaces/IUniswapV2Factory.sol";
 import {UniswapV2Library} from "../libraries/UniswapV2Library.sol";
 import {Pool} from "./OnchainRouterStructs.sol";
 import {OnchainRouterImmutables} from "./OnchainRouterImmutables.sol";
@@ -27,7 +26,7 @@ abstract contract PathGenerator is OnchainRouterImmutables {
 
     /// @notice add the new fee tier to the fee tier list if it exists on the factory
     function addNewFeeTier(uint24 feeTier) public {
-        if (v3Factory.feeAmountTickSpacing(feeTier) == 0) {
+        if (V3_FACTORY.feeAmountTickSpacing(feeTier) == 0) {
             revert("Invalid fee tier");
         }
         feeTiers.push(feeTier);
@@ -47,7 +46,7 @@ abstract contract PathGenerator is OnchainRouterImmutables {
         for (uint256 i = 0; i < feeTiers.length; i++) {
             uint24 feeTier = feeTiers[i];
             (address token0, address token1) = UniswapV2Library.sortTokens(tokenIn, tokenOut);
-            address pool = v3Factory.getPool(token0, token1, feeTier);
+            address pool = V3_FACTORY.getPool(token0, token1, feeTier);
 
             if (pool != address(0)) {
                 Pool memory path = Pool({tokenIn: tokenIn, tokenOut: tokenOut, pool: pool, fee: feeTier, version: true});
@@ -63,7 +62,7 @@ abstract contract PathGenerator is OnchainRouterImmutables {
 
     function generateV2Path(address tokenIn, address tokenOut) private view returns (Pool[] memory path) {
         (address token0, address token1) = UniswapV2Library.sortTokens(tokenIn, tokenOut);
-        address v2Pool = v2Factory.getPair(token0, token1);
+        address v2Pool = V2_FACTORY.getPair(token0, token1);
 
         path = new Pool[](1);
         if (v2Pool != address(0)) {

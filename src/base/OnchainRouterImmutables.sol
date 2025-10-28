@@ -6,11 +6,11 @@ import {IUniswapV3Factory} from "v3-core/contracts/interfaces/IUniswapV3Factory.
 import {IUniswapV2Factory} from "v2-core/contracts/interfaces/IUniswapV2Factory.sol";
 
 abstract contract OnchainRouterImmutables {
-    IUniswapV2Factory public immutable v2Factory;
-    IUniswapV3Factory public immutable v3Factory;
+    IUniswapV2Factory public immutable V2_FACTORY;
+    IUniswapV3Factory public immutable V3_FACTORY;
 
     constructor(address _v2Factory, address _v3Factory) {
-        v2Factory = IUniswapV2Factory(_v2Factory);
-        v3Factory = IUniswapV3Factory(_v3Factory);
+        V2_FACTORY = IUniswapV2Factory(_v2Factory);
+        V3_FACTORY = IUniswapV3Factory(_v3Factory);
     }
 }
